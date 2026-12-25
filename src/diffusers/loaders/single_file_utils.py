@@ -21,14 +21,7 @@ from urllib.parse import urlparse
 
 import requests
 import yaml
-from transformers import (
-    CLIPTextConfig,
-    CLIPTextModel,
-    CLIPTextModelWithProjection,
-    CLIPTokenizer,
-)
 
-from ..models import UNet2DConditionModel
 from ..schedulers import (
     DDIMScheduler,
     DDPMScheduler,
@@ -39,8 +32,16 @@ from ..schedulers import (
     LMSDiscreteScheduler,
     PNDMScheduler,
 )
-from ..utils import is_accelerate_available, logging
+from ..utils import is_accelerate_available, is_transformers_available, logging
 
+
+if is_transformers_available():
+    from transformers import (
+        CLIPTextConfig,
+        CLIPTextModel,
+        CLIPTextModelWithProjection,
+        CLIPTokenizer,
+    )
 
 if is_accelerate_available():
     from accelerate import init_empty_weights
@@ -1029,6 +1030,9 @@ def create_diffusers_unet_model_from_ldm(
     extract_ema=False,
     image_size=None,
 ):
+    # import here to avoid circular imports
+    from ..models import UNet2DConditionModel
+
     if num_in_channels is None:
         if pipeline_class_name in [
             "StableDiffusionInpaintPipeline",
