@@ -15,22 +15,12 @@ import os
 import re
 
 from huggingface_hub.utils import validate_hf_hub_args
-from transformers import AutoFeatureExtractor
 
 from ..models.modeling_utils import load_state_dict
 from ..utils import (
     logging,
 )
 from ..utils.hub_utils import _get_model_file
-from .single_file_utils import (
-    create_diffusers_controlnet_model_from_ldm,
-    create_diffusers_unet_model_from_ldm,
-    create_diffusers_vae_model_from_ldm,
-    create_scheduler_from_ldm,
-    create_text_encoders_and_tokenizers_from_ldm,
-    fetch_original_config,
-    infer_model_type,
-)
 
 
 logger = logging.get_logger(__name__)
@@ -75,6 +65,13 @@ def build_sub_model_components(
     if component_name in pipeline_components:
         return {}
 
+    from .single_file_utils import (
+        create_diffusers_unet_model_from_ldm,
+        create_diffusers_vae_model_from_ldm,
+        create_scheduler_from_ldm,
+        create_text_encoders_and_tokenizers_from_ldm,
+    )
+
     model_type = kwargs.get("model_type", None)
     image_size = kwargs.pop("image_size", None)
 
@@ -117,6 +114,8 @@ def build_sub_model_components(
 
     if component_name == "safety_checker":
         if load_safety_checker:
+            from transformers import AutoFeatureExtractor
+
             from ..pipelines.stable_diffusion.safety_checker import StableDiffusionSafetyChecker
 
             safety_checker = StableDiffusionSafetyChecker.from_pretrained(
@@ -140,6 +139,8 @@ def set_additional_components(
     **kwargs,
 ):
     components = {}
+    from .single_file_utils import infer_model_type
+
     model_type = kwargs.get("model_type", None)
     if pipeline_class_name in REFINER_PIPELINES:
         model_type = infer_model_type(original_config, model_type=model_type)
@@ -259,6 +260,12 @@ class FromSingleFileMixin:
         # some checkpoints contain the model state dict under a "state_dict" key
         while "state_dict" in checkpoint:
             checkpoint = checkpoint["state_dict"]
+
+        from .single_file_utils import (
+            create_diffusers_controlnet_model_from_ldm,
+            create_diffusers_vae_model_from_ldm,
+            fetch_original_config,
+        )
 
         original_config = fetch_original_config(class_name, checkpoint, original_config_file)
 
