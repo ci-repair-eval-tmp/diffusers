@@ -17,7 +17,7 @@ import torch
 import torch.nn as nn
 
 from ...configuration_utils import ConfigMixin, register_to_config
-from ...loaders import FromSingleFileMixin
+from ...utils import is_transformers_available
 from ...utils.accelerate_utils import apply_forward_hook
 from ..attention_processor import (
     ADDED_KV_ATTENTION_PROCESSORS,
@@ -30,6 +30,16 @@ from ..attention_processor import (
 from ..modeling_outputs import AutoencoderKLOutput
 from ..modeling_utils import ModelMixin
 from .vae import Decoder, DecoderOutput, DiagonalGaussianDistribution, Encoder
+
+
+if is_transformers_available():
+    from ...loaders import FromSingleFileMixin
+else:
+    # `FromSingleFileMixin` lives in a module that requires `transformers`, so fall back to a plain base class to
+    # keep `AutoencoderKL` importable in environments where only `torch` is installed. `from_single_file` is only
+    # available when `transformers` is installed.
+    class FromSingleFileMixin:
+        pass
 
 
 class AutoencoderKL(ModelMixin, ConfigMixin, FromSingleFileMixin):
