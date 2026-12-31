@@ -21,24 +21,8 @@ from urllib.parse import urlparse
 
 import requests
 import yaml
-from transformers import (
-    CLIPTextConfig,
-    CLIPTextModel,
-    CLIPTextModelWithProjection,
-    CLIPTokenizer,
-)
 
 from ..models import UNet2DConditionModel
-from ..schedulers import (
-    DDIMScheduler,
-    DDPMScheduler,
-    DPMSolverMultistepScheduler,
-    EulerAncestralDiscreteScheduler,
-    EulerDiscreteScheduler,
-    HeunDiscreteScheduler,
-    LMSDiscreteScheduler,
-    PNDMScheduler,
-)
 from ..utils import is_accelerate_available, logging
 
 
@@ -902,6 +886,8 @@ def convert_ldm_vae_checkpoint(checkpoint, config):
 
 
 def create_text_encoder_from_ldm_clip_checkpoint(config_name, checkpoint, local_files_only=False):
+    from transformers import CLIPTextConfig, CLIPTextModel
+
     try:
         config = CLIPTextConfig.from_pretrained(config_name, local_files_only=local_files_only)
     except Exception:
@@ -944,6 +930,8 @@ def create_text_encoder_from_open_clip_checkpoint(
     local_files_only=False,
     **config_kwargs,
 ):
+    from transformers import CLIPTextConfig, CLIPTextModel, CLIPTextModelWithProjection
+
     try:
         config = CLIPTextConfig.from_pretrained(config_name, **config_kwargs, local_files_only=local_files_only)
     except Exception:
@@ -1095,6 +1083,8 @@ def create_text_encoders_and_tokenizers_from_ldm(
     model_type=None,
     local_files_only=False,
 ):
+    from transformers import CLIPTokenizer
+
     model_type = infer_model_type(original_config, model_type=model_type)
 
     if model_type == "FrozenOpenCLIPEmbedder":
@@ -1207,6 +1197,17 @@ def create_scheduler_from_ldm(
     scheduler_type="ddim",
     model_type=None,
 ):
+    from ..schedulers import (
+        DDIMScheduler,
+        DDPMScheduler,
+        DPMSolverMultistepScheduler,
+        EulerAncestralDiscreteScheduler,
+        EulerDiscreteScheduler,
+        HeunDiscreteScheduler,
+        LMSDiscreteScheduler,
+        PNDMScheduler,
+    )
+
     scheduler_config = get_default_scheduler_config()
     model_type = infer_model_type(original_config, model_type=model_type)
 
