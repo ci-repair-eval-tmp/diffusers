@@ -15,22 +15,12 @@ import os
 import re
 
 from huggingface_hub.utils import validate_hf_hub_args
-from transformers import AutoFeatureExtractor
 
 from ..models.modeling_utils import load_state_dict
 from ..utils import (
     logging,
 )
 from ..utils.hub_utils import _get_model_file
-from .single_file_utils import (
-    create_diffusers_controlnet_model_from_ldm,
-    create_diffusers_unet_model_from_ldm,
-    create_diffusers_vae_model_from_ldm,
-    create_scheduler_from_ldm,
-    create_text_encoders_and_tokenizers_from_ldm,
-    fetch_original_config,
-    infer_model_type,
-)
 
 
 logger = logging.get_logger(__name__)
@@ -72,6 +62,13 @@ def build_sub_model_components(
     load_safety_checker=False,
     **kwargs,
 ):
+    from .single_file_utils import (
+        create_diffusers_unet_model_from_ldm,
+        create_diffusers_vae_model_from_ldm,
+        create_scheduler_from_ldm,
+        create_text_encoders_and_tokenizers_from_ldm,
+    )
+
     if component_name in pipeline_components:
         return {}
 
@@ -117,6 +114,8 @@ def build_sub_model_components(
 
     if component_name == "safety_checker":
         if load_safety_checker:
+            from transformers import AutoFeatureExtractor
+
             from ..pipelines.stable_diffusion.safety_checker import StableDiffusionSafetyChecker
 
             safety_checker = StableDiffusionSafetyChecker.from_pretrained(
@@ -139,6 +138,8 @@ def set_additional_components(
     original_config,
     **kwargs,
 ):
+    from .single_file_utils import infer_model_type
+
     components = {}
     model_type = kwargs.get("model_type", None)
     if pipeline_class_name in REFINER_PIPELINES:
@@ -221,6 +222,12 @@ class FromSingleFileMixin:
         >>> pipeline.to("cuda")
         ```
         """
+        from .single_file_utils import (
+            create_diffusers_controlnet_model_from_ldm,
+            create_diffusers_vae_model_from_ldm,
+            fetch_original_config,
+        )
+
         original_config_file = kwargs.pop("original_config_file", None)
         resume_download = kwargs.pop("resume_download", False)
         force_download = kwargs.pop("force_download", False)
